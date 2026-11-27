@@ -4,11 +4,32 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b1020" />
-    <meta name="description" content="Explore ONNX model graphs, layer properties, and tensor connections in your browser." />
-    <title>Tensor Atlas — explore ONNX models</title>
+    <title>ONNX Model Viewer &amp; Convolution Simulator | Tensor Atlas</title>
+    <meta name="description" content="Visualize ONNX model graphs in your browser. Inspect tensor shapes, weights, and layer parameters, or learn with an interactive 2D convolution simulator." />
+    <link rel="canonical" href="https://jai2992.github.io/tensoratlas/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tensor Atlas" />
+    <meta property="og:title" content="ONNX Model Viewer &amp; Convolution Simulator | Tensor Atlas" />
+    <meta property="og:description" content="Explore ONNX graphs, inspect tensors, and step through 2D convolution in your browser." />
+    <meta property="og:url" content="https://jai2992.github.io/tensoratlas/" />
+    <style>
+      .atlas-intro { max-width: 48rem; margin: 4rem auto; padding: 0 1.5rem; font: 1rem/1.6 system-ui, sans-serif; }
+      .atlas-intro a { color: #b4a8ff; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="atlas-intro">
+        <h1>Tensor Atlas ONNX Model Viewer</h1>
+        <p>Trace tensors through an ONNX model, inspect layer parameters, and see how operators transform their inputs. Model files stay on your device.</p>
+        <h2>Explore a sample CNN</h2>
+        <p>Follow the layers of a convolutional neural network and see how each operator changes the tensor shape.</p>
+        <h2>Interactive 2D convolution simulator</h2>
+        <p>Step through a filter scan to see how input values and kernel weights produce each output cell.</p>
+        <p><a href="?example=Conv">Open the full convolution simulation</a></p>
+        <noscript><p>Enable JavaScript to open ONNX files and use the interactive simulations.</p></noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
