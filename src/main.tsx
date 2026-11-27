@@ -5,6 +5,8 @@ import App from './ui/App';
 import LayerExamplePage from './ui/LayerExamplePage';
 import './ui/styles.css';
 
+const homeTitle = document.title;
+
 function exampleFromLocation() {
   return new URLSearchParams(window.location.search).get('example');
 }
@@ -25,7 +27,7 @@ function Atlas() {
       window.scrollTo(0, 0);
       return;
     }
-    document.title = 'Tensor Atlas — explore ONNX models';
+    document.title = homeTitle;
     if (explorerScroll.current !== undefined) {
       window.scrollTo(0, explorerScroll.current);
       explorerScroll.current = undefined;
