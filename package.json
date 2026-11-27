@@ -1,0 +1,24 @@
+{
+  "name": "tensor-atlas",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "1.1.8",
+    "@xyflow/react": "^12.11.6",
+    "react": "17.0.2",
+    "react-dom": "17.0.2"
+  },
+  "devDependencies": {
+    "@types/react": "17.0.80",
+    "@types/react-dom": "17.0.25",
+    "@vitejs/plugin-react": "1.3.2",
+    "typescript": "4.9.5",
+    "vite": "2.9.18"
+  }
+}
