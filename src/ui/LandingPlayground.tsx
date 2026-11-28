@@ -22,9 +22,8 @@ const convolution = {
   groups: 1,
 };
 
-export default function LandingPlayground({ active, onOpenExample }: {
-  active: boolean;
-  onOpenExample: (operation: string, href: string) => void;
+export default function LandingPlayground({ active, lessonHref }: {
+  active: boolean; lessonHref: string;
 }) {
   const [input, setInput] = useState(initialInput);
   const [filterId, setFilterId] = useState<string>(filters[0].id);
@@ -127,12 +126,7 @@ export default function LandingPlayground({ active, onOpenExample }: {
     </div>
     <footer className="playground-footer">
       <span>Stride 1 · No padding</span>
-      <a href="?example=Conv" onClick={(event) => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        setPlaying(false);
-        onOpenExample('Conv', event.currentTarget.href);
-      }}>Full simulation</a>
+      <a href={lessonHref}>Full convolution simulator</a>
     </footer>
   </section>;
 }

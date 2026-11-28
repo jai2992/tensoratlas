@@ -3,4 +3,9 @@
   <url>
     <loc>https://jai2992.github.io/tensoratlas/</loc>
   </url>
+  <url>
+    <loc>https://jai2992.github.io/tensoratlas/learn/convolution/</loc>
+  </url>
+  <url><loc>https://jai2992.github.io/tensoratlas/learn/onnx-graph-viewer/</loc></url>
+  <url><loc>https://jai2992.github.io/tensoratlas/learn/convolution-types/</loc></url>
 </urlset>

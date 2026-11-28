@@ -55,10 +55,10 @@ function createSampleGraph(): ModelGraph {
 
 const sampleGraph = createSampleGraph();
 
-function App({ active, onOpenExample }: { active: boolean; onOpenExample: (operation: string, href: string) => void }) {
+function App({ active, onOpenExample, guided = false }: { guided?: boolean; active: boolean; onOpenExample: (operation: string, href: string) => void }) {
   const workerRef = useRef<Worker | null>(null);
-  const [graph, setGraph] = useState<ModelGraph | null>(null);
-  const [fileName, setFileName] = useState('');
+  const [graph, setGraph] = useState<ModelGraph | null>(guided ? sampleGraph : null);
+  const [fileName, setFileName] = useState(guided ? sampleGraph.name : '');
   const [selected, setSelected] = useState<ModelNode | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -177,7 +177,7 @@ function App({ active, onOpenExample }: { active: boolean; onOpenExample: (opera
     <section className="graph-workspace" aria-label="Model graph">
       <Suspense fallback={<p className="graph-loading" role="status">Loading graph…</p>}>
         <ModelGraphCanvas graph={graph} selectedId={selected?.id ?? null} visibleNodeIds={visibleNodeIds} focusRequest={focusRequest} onSelect={selectNode} inspector={
-          <FloatingPanel id="workspace-inspector" title="Inspector" className="workspace-float-inspector" defaultMinimized={window.matchMedia('(max-width: 860px)').matches}>
+          <FloatingPanel id="workspace-inspector" title="Inspector" className="workspace-float-inspector" defaultMinimized={!guided && window.matchMedia('(max-width: 860px)').matches}>
             <aside className="inspector-panel" aria-label={selected ? 'Layer inspector' : 'Model overview'}>
               {selected ? <LayerInspector node={selected} graph={graph} initializerNames={initializerNames} onClose={() => setSelected(null)} onPreview={requestPreview} preview={preview} previewLoading={previewLoading} previewError={previewError} onPreviewPage={fetchPreviewPage} onOpenExample={onOpenExample} /> : <ModelOverview graph={graph} onSelect={focusNode} />}
             </aside>
@@ -188,11 +188,24 @@ function App({ active, onOpenExample }: { active: boolean; onOpenExample: (opera
     <div className="workspace-float-stack workspace-float-stack-left">
       <FloatingPanel id="workspace-model" title="Model" className="workspace-float-model">
         <header className="topbar graph-topbar">
-          <button className="brand" onClick={() => { setGraph(null); setSelected(null); setError(''); setSearch(''); setModelFilter(''); }} aria-label="Tensor Atlas home"><span className="brand-mark"><i /><i /><i /><i /></span><span>tensor<span className="brand-accent">atlas</span></span></button>
+          <button className="brand" onClick={() => { if (guided) { window.location.assign('../../'); return; } setGraph(null); setSelected(null); setError(''); setSearch(''); setModelFilter(''); }} aria-label="Tensor Atlas home"><span className="brand-mark"><i /><i /><i /><i /></span><span>tensor<span className="brand-accent">atlas</span></span></button>
           <div className="model-pill"><span className="file-glyph" title={graph.metadata?.synthetic ? 'Synthetic built-in example' : 'Parsed locally'}>{graph.metadata?.synthetic ? 'DEMO' : 'ONNX'}</span><span className="model-name" title={fileName}>{fileName}</span></div>
           <div className="top-actions"><label className="button button-outline upload-small">Replace model<input type="file" accept=".onnx,application/onnx" onChange={onInput} /></label></div>
         </header>
       </FloatingPanel>
+      {guided && graph === sampleGraph && <FloatingPanel id="graph-walkthrough" title="Walkthrough" className="workspace-float-model">
+        <div className="viewer-guide">
+          <h1>ONNX graph viewer</h1>
+          <p>Search for Conv_0 or select a layer below to follow its output.</p>
+          <div className="guide-steps">{sampleGraph.nodes.slice(0, 3).map((node) =>
+            <button key={node.id} className="graph-action" aria-pressed={selected?.id === node.id} onClick={() => {
+              setSearch(''); focusNode(node);
+            }}>{node.name}</button>)}</div>
+          {selected?.id === 0 && <p>Inspect conv1.weight in Tensor connections. Each of its 16 filters reads three 3×3 input patches. Follow conv1 to Relu_1.</p>}
+          {selected?.id === 1 && <p>Relu_1 keeps the 16 × 32 × 32 feature shape. Follow relu1 to MaxPool_2.</p>}
+          {selected?.id === 2 && <p>Pooling moves a 2×2 window by two cells. Its output has 16 channels, each 16×16.</p>}
+        </div>
+      </FloatingPanel>}
       {error && <div className="inline-error" role="alert">{error}<button onClick={() => setError('')}>Dismiss</button></div>}
       <FloatingPanel id="workspace-search" title="Search and filters" className="workspace-float-search" minimized={searchMinimized}
         restoreIcon={<span className="workspace-search-icon" aria-hidden="true" />}
@@ -227,6 +240,7 @@ function UploadScreen({ onInput, onDrop, onSample, loading, error, active, onOpe
   active: boolean;
   onOpenExample: (operation: string, href: string) => void;
 }) {
+  const landingBase = document.body.dataset.lesson === 'viewer' ? '../../' : './';
   const [dragging, setDragging] = useState(false);
   return <main className="landing-shell">
     <header className="landing-topbar">
@@ -262,7 +276,12 @@ function UploadScreen({ onInput, onDrop, onSample, loading, error, active, onOpe
           <p className="landing-format-note">Weight previews require embedded weights.</p>
         </div>
       </div>
-      <LandingPlayground active={active} onOpenExample={onOpenExample} />
+      <nav className="lesson-links" aria-label="Interactive lessons">
+        <a href={landingBase + "learn/convolution/"}>2D convolution simulator</a>
+        <a href={landingBase + "learn/onnx-graph-viewer/"}>ONNX graph viewer</a>
+        <a href={landingBase + "learn/convolution-types/"}>Compare convolution types</a>
+      </nav>
+      <LandingPlayground active={active} lessonHref={landingBase + "learn/convolution/"} />
       <section className="landing-sample" aria-labelledby="landing-sample-title">
         <header className="landing-sample-header">
           <div>
@@ -363,7 +382,9 @@ function LayerInspector({ node, graph, initializerNames, onClose, onPreview, pre
     <div className="inspector-body">
       <section className="inspector-section"><h3>Tensor connections</h3><div className="connection-list">{connectedTensors.map((tensor, index) => {
         const meta = initializerMeta.get(tensor.name);
-        return <div className="connection-row" key={`${tensor.role}-${index}`}><span className={`connection-dot ${tensor.role === 'OUTPUT' ? 'output' : ''}`} /><div className="connection-main"><small>{tensor.role}{tensor.initializer ? ' · INITIALIZER' : ''}</small><strong title={tensor.name}>{tensor.name}</strong><code>{formatShape(tensor.shape || meta?.shape)}{meta?.dataType ? ` · ${dataTypeName(meta.dataType)}` : ''}</code>{tensor.initializer && !graph.metadata?.synthetic && <button className="preview-link" onClick={() => onPreview(tensor.name)}>Preview stored values <span>→</span></button>}{tensor.initializer && graph.metadata?.synthetic && <span className="synthetic-tensor-note">Synthetic shape only</span>}</div></div>;
+        return <div className="connection-row" key={`${tensor.role}-${index}`}><span className={`connection-dot ${tensor.role === 'OUTPUT' ? 'output' : ''}`} /><div className="connection-main"><small>{tensor.role}{tensor.initializer ? ' · INITIALIZER' : ''}</small><strong title={tensor.name}>{tensor.name}</strong><code>{formatShape(tensor.shape || meta?.shape)}{meta?.dataType ? ` · ${dataTypeName(meta.dataType)}` : ''}</code>{tensor.initializer && !graph.metadata?.synthetic && <button className="preview-link" onClick={() => onPreview(tensor.name)}>Preview stored values <span>→</span></button>}{tensor.initializer && graph.metadata?.synthetic && (tensor.name === 'conv1.weight'
+          ? <details className="synthetic-tensor-note"><summary>Illustrative 3×3 kernel</summary><pre>{'−1  −1  −1\n 1   1   1\n 0   0   0'}</pre><span>Example values for one input channel of one filter.</span></details>
+          : <span className="synthetic-tensor-note">Synthetic shape only</span>)}</div></div>;
       })}</div></section>
       {attributes.length > 0 && <section className="inspector-section">
         <h3>Attributes</h3>

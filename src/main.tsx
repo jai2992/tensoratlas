@@ -52,7 +52,7 @@ function Atlas() {
   };
 
   return <>
-    <div hidden={example !== null}><App active={example === null} onOpenExample={openExample} /></div>
+    <div hidden={example !== null}><App guided={document.body.dataset.lesson === 'viewer'} active={example === null} onOpenExample={openExample} /></div>
     {example !== null && <LayerExamplePage key={example} operation={example} onBack={backToExplorer} />}
   </>;
 }
