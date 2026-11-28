@@ -1,5 +1,11 @@
 # Tensor Atlas and Convolution Kernel Learning
 
+## Interactive demos
+
+- [Try the 2D convolution simulator](https://jai2992.github.io/tensoratlas/learn/convolution/) with a worked 5×5 input and adjustable stride and padding.
+- [Explore the ONNX graph viewer](https://jai2992.github.io/tensoratlas/learn/onnx-graph-viewer/) and trace a tensor from convolution to pooling in the sample CNN.
+- [Compare four convolution types](https://jai2992.github.io/tensoratlas/learn/convolution-types/) and inspect the input channels used by each output cell.
+
 ## Run Tensor Atlas
 
 The workspace includes a local browser app for exploring ONNX graphs, model metadata, operator attributes, tensor connections, and bounded initializer previews. The built-in synthetic graph can be opened without selecting a model file. Models are parsed in a browser worker; convolution previews use embedded model weights with deterministic generated activations.

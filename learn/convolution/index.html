@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1020" />
+    <title>2D Convolution Simulator | Tensor Atlas</title>
+    <meta name="description" content="Slide a 3×3 kernel over a 5×5 input. Step through each multiplication and explore how stride and zero padding change the output shape." />
+    <link rel="canonical" href="https://jai2992.github.io/tensoratlas/learn/convolution/" />
+  </head>
+  <body class="example-window">
+    <header class="topbar example-topbar"><a class="example-back" href="../../">← Tensor Atlas</a></header>
+    <main class="example-page">
+      <h1>2D convolution simulator</h1>
+      <p>Start with a 5×5 counting grid and a 3×3 top-edge filter. In the first unpadded window, the filter subtracts the top row, adds the middle row, and ignores the bottom row. The first output is (6 + 7 + 8) − (1 + 2 + 3) = 15.</p>
+      <div id="simulator"></div>
+      <noscript>Enable JavaScript to step through the convolution.</noscript>
+    </main>
+    <script type="module" src="/src/convolution.tsx"></script>
+  </body>
+</html>

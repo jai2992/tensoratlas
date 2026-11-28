@@ -44,8 +44,17 @@ function CountSelect({ label, options, value, onChange }: {
   </label>;
 }
 
-export default function ConvExample() {
-  const [settings, setSettings] = useState(initialConvSettings);
+const workedSettings = { ...initialConvSettings, inputHeight: 5, inputWidth: 5 };
+const scanPresets = [
+  { stride: 1, pad: 0 },
+  { stride: 2, pad: 0 },
+  { stride: 1, pad: 1 },
+];
+
+export default function ConvExample({ workedExample = false }: { workedExample?: boolean }) {
+  const defaults = workedExample ? workedSettings : initialConvSettings;
+  const startingPattern = workedExample ? 'numbers' : defaultPattern;
+  const [settings, setSettings] = useState(defaults);
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [inputSelection, setInputSelection] = useState(1);
   const [outputSelection, setOutputSelection] = useState(1);
@@ -53,7 +62,7 @@ export default function ConvExample() {
   const [position, setPosition] = useState<{ row: number; column: number } | null>(null);
   const [preview, setPreview] = useState<number | null>(null);
   const [scan, setScan] = useState(initialScan);
-  const [pattern, setPattern] = useState<InputPattern>(defaultPattern);
+  const [pattern, setPattern] = useState<InputPattern>(startingPattern);
   const [kernel, setKernel] = useState<KernelPreset>(defaultKernel);
   const [delay, setDelay] = useState(230);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -143,13 +152,13 @@ export default function ConvExample() {
   };
   const reset = () => {
     rewind();
-    setSettings(initialConvSettings);
+    setSettings(defaults);
     setEdits({});
     setInputSelection(1);
     setOutputSelection(1);
     setFilterSelection(1);
     setPosition(null);
-    setPattern(defaultPattern);
+    setPattern(startingPattern);
     setKernel(defaultKernel);
   };
   const renderSetting = ({ key, label, min, max }: Setting) => <CountSelect
@@ -174,6 +183,25 @@ export default function ConvExample() {
         {editorOpen ? 'Hide tensors and settings' : 'Edit tensors and settings'}
       </button>
     </div>
+    {workedExample && <div className="worked-scan-controls">
+      <div className="conv-scan-actions" role="group" aria-label="Stride and padding presets">
+        {scanPresets.map(({ stride, pad }) => {
+          const selected = settings.strideHeight === stride && settings.strideWidth === stride &&
+            [settings.padTop, settings.padBottom, settings.padLeft, settings.padRight].every((value) => value === pad);
+          return <button key={`${stride}-${pad}`} type="button" aria-pressed={selected}
+            className={`button ${selected ? 'button-primary' : 'button-outline'}`}
+            onClick={() => {
+              rewind();
+              setPosition(null);
+              setSettings((current) => ({ ...current, strideHeight: stride, strideWidth: stride,
+                padTop: pad, padBottom: pad, padLeft: pad, padRight: pad }));
+            }}>Stride {stride} · Padding {pad}</button>;
+        })}
+      </div>
+      <p className="lesson-hint">Stride sets the distance between windows. Padding adds zeros around the input.
+        {result.shape && <> This filter fits in {result.shape.height} rows and {result.shape.width} columns,
+          giving a <strong>{result.shape.height} × {result.shape.width}</strong> output per channel.</>}</p>
+    </div>}
     <div className="conv-scan-toolbar">
       <div className="conv-scan-options">
         <label className="lesson-select">

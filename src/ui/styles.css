@@ -1100,3 +1100,18 @@ button.playground-cell:focus-visible { z-index: 2; outline-offset: -2px; }
   .workspace-float .graph-topbar .upload-small{padding:6px}
   .workspace-float .explorer-search{flex-basis:145px}
 }
+
+.worked-scan-controls { padding-block: 0.5rem; }
+.worked-scan-controls .conv-scan-actions { flex-wrap: wrap; }
+
+.lesson-links,.guide-steps {display:flex;flex-wrap:wrap;gap:.6rem 1.2rem}
+.lesson-links a {color:var(--accent-bright);font-weight:600}
+.viewer-guide {padding:.7rem 1rem}
+.viewer-guide h1,.comparison-card h2 {margin:0;font-size:1.2rem}
+.viewer-guide p,.comparison-card p {line-height:1.5}
+.guide-steps button[aria-pressed=true] {text-decoration:underline}
+.comparison-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1rem}
+.comparison-card {--lesson-cell-size:2.35rem;min-width:0;border:1px solid var(--control-border);background:var(--panel);border-radius:12px;padding:1rem}
+.comparison-card summary,.synthetic-tensor-note summary {cursor:pointer}
+.comparison-card details {padding:.3rem 0}
+.comparison-card h3 {font-size:.95rem}
